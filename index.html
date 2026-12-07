@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -156,7 +157,6 @@
 <body>
   <div class="wrap">
 
-
     <div class="card hero">
       <h1>Word &amp; Way - Download APK</h1>
       <p>
@@ -184,7 +184,6 @@
       </ol>
     </div>
 
-
   </div>
 
   <script>
@@ -192,7 +191,11 @@
     const REPO = "wordandway";
 
     function fmtDate(iso) {
-      return new Date(iso).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
+      return new Date(iso).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
     }
 
     function apkOf(release) {
@@ -201,26 +204,32 @@
 
     async function load() {
       const list = document.getElementById("list");
+
       try {
         const res = await fetch(`https://api.github.com/repos/${USER}/${REPO}/releases`);
+
         if (!res.ok) throw new Error("HTTP " + res.status);
+
         const releases = (await res.json()).filter(r => !r.draft && apkOf(r));
 
         if (!releases.length) {
-          list.textContent = "Inka releases levu.";
+          list.textContent = "No releases available yet.";
           document.getElementById("latestMeta").textContent = "";
           return;
         }
 
         const latest = releases[0];
         const btn = document.getElementById("latestBtn");
+
         btn.href = apkOf(latest).browser_download_url;
         btn.textContent = "Download " + (latest.name || latest.tag_name);
         btn.style.display = "inline-block";
+
         document.getElementById("latestMeta").textContent =
           "Latest: " + latest.tag_name + " · " + fmtDate(latest.published_at);
 
         list.textContent = "";
+
         releases.forEach((r, i) => {
           const apk = apkOf(r);
           const div = document.createElement("div");
@@ -230,18 +239,22 @@
           row.className = "row";
 
           const left = document.createElement("div");
+
           const name = document.createElement("div");
           name.className = "vname";
           name.textContent = r.name || r.tag_name;
+
           if (i === 0) {
             const t = document.createElement("span");
             t.className = "tag";
             t.textContent = "Latest";
             name.appendChild(t);
           }
+
           const date = document.createElement("div");
           date.className = "vdate";
           date.textContent = fmtDate(r.published_at);
+
           left.append(name, date);
 
           const a = document.createElement("a");
@@ -258,13 +271,16 @@
             n.textContent = r.body.trim();
             div.appendChild(n);
           }
+
           list.appendChild(div);
         });
+
       } catch (e) {
-        list.textContent = "Versions load kaaledu. Konchem sepu tarvata malli try cheyyandi.";
+        list.textContent = "Unable to load versions. Please try again later.";
         document.getElementById("latestMeta").textContent = "";
       }
     }
+
     load();
   </script>
 </body>
