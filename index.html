@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My App - Download APK</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1c1e26;
+      --muted: #5f6577;
+      --accent: #4f46e5;
+      --border: #e3e5ee;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #12141b;
+        --card: #1b1e28;
+        --text: #f0f1f6;
+        --muted: #9aa0b4;
+        --accent: #7c75ff;
+        --border: #2a2e3b;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 520px;
+      width: 100%;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 22px;
+      margin-bottom: 18px;
+    }
+
+    .hero {
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 0 0 18px;
+    }
+
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+    }
+
+    .btn.small {
+      padding: 8px 16px;
+      font-size: 14px;
+      border-radius: 10px;
+    }
+
+    .meta {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .ver {
+      padding: 16px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .ver:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .vname {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .vdate {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .notes {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 10px 0 0;
+      white-space: pre-line;
+      line-height: 1.5;
+    }
+
+    .tag {
+      font-size: 11px;
+      background: var(--accent);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .steps ol {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+
+    <div class="card hero">
+      <h1>Word & Way</h1>
+      <p>
+        Grow in faith, one chapter at a time. Read the Bible, track your
+        progress, and build a daily habit of spending time with God's Word.
+      </p>
+      <a id="latestBtn" class="btn" href="#" style="display:none">
+        Download Latest
+      </a>
+      <div id="latestMeta" class="meta">Loading...</div>
+    </div>
+
+    <div class="card">
+      <h2>All Versions</h2>
+      <div id="list">Loading...</div>
+    </div>
+
+    <div class="card steps">
+      <h2>How to Install</h2>
+      <ol>
+        <li>Download the APK file.</li>
+        <li>Open the downloaded file and allow installation from unknown sources if prompted.</li>
+        <li>Follow the on-screen instructions to install the app.</li>
+      </ol>
+    </div>
+
+
+  </div>
+
+  <script>
+    const USER = "USERNAME";
+    const REPO = "REPO";
+
+    function fmtDate(iso) {
+      return new Date(iso).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
+    }
+
+    function apkOf(release) {
+      return (release.assets || []).find(a => a.name.toLowerCase().endsWith(".apk"));
+    }
+
+    async function load() {
+      const list = document.getElementById("list");
+      try {
+        const res = await fetch(`https://api.github.com/repos/${USER}/${REPO}/releases`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const releases = (await res.json()).filter(r => !r.draft && apkOf(r));
+
+        if (!releases.length) {
+          list.textContent = "Inka releases levu.";
+          document.getElementById("latestMeta").textContent = "";
+          return;
+        }
+
+        const latest = releases[0];
+        const btn = document.getElementById("latestBtn");
+        btn.href = apkOf(latest).browser_download_url;
+        btn.textContent = "Download " + (latest.name || latest.tag_name);
+        btn.style.display = "inline-block";
+        document.getElementById("latestMeta").textContent =
+          "Latest: " + latest.tag_name + " · " + fmtDate(latest.published_at);
+
+        list.textContent = "";
+        releases.forEach((r, i) => {
+          const apk = apkOf(r);
+          const div = document.createElement("div");
+          div.className = "ver";
+
+          const row = document.createElement("div");
+          row.className = "row";
+
+          const left = document.createElement("div");
+          const name = document.createElement("div");
+          name.className = "vname";
+          name.textContent = r.name || r.tag_name;
+          if (i === 0) {
+            const t = document.createElement("span");
+            t.className = "tag";
+            t.textContent = "Latest";
+            name.appendChild(t);
+          }
+          const date = document.createElement("div");
+          date.className = "vdate";
+          date.textContent = fmtDate(r.published_at);
+          left.append(name, date);
+
+          const a = document.createElement("a");
+          a.className = "btn small";
+          a.href = apk.browser_download_url;
+          a.textContent = "Download";
+
+          row.append(left, a);
+          div.appendChild(row);
+
+          if (r.body && r.body.trim()) {
+            const n = document.createElement("div");
+            n.className = "notes";
+            n.textContent = r.body.trim();
+            div.appendChild(n);
+          }
+          list.appendChild(div);
+        });
+      } catch (e) {
+        list.textContent = "Versions load kaaledu. Konchem sepu tarvata malli try cheyyandi.";
+        document.getElementById("latestMeta").textContent = "";
+      }
+    }
+    load();
+  </script>
+</body>
+
+</html>
